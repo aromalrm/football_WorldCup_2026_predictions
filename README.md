@@ -1,116 +1,93 @@
-# World Cup 2026 Prediction Project
+# Football World Cup 2026 Prediction Simulator
 
-## Subtitle
+![Tournament prediction concept](assets/world-cup-prediction-hero.png)
 
-A football analytics project that predicts World Cup 2026 team probabilities using Poisson models and Monte Carlo simulation.
+A football analytics pipeline that estimates how far each of 48 teams may progress through a 2026 tournament scenario. It combines historical international results, Elo-style strength features, Poisson goal models, group-stage logic, knockout qualification, and 1,000 Monte Carlo tournament simulations.
 
-PS: You can re-use the content of this repo make sure to credit "Anas Riad" and give me a shout on LinkedIn (https://www.linkedin.com/in/riadanas/)
+This repository is a **saved model scenario**, not an official forecast or tournament record. Inputs, rankings, fixtures, and assumptions reflect the project snapshot and may differ from final real-world participants or outcomes.
 
-## Purpose
+## Predicted favorites
 
-The goal of this project is to estimate each team’s chance of reaching different stages of the 2026 FIFA World Cup, from the group stage to winning the tournament.
+![Top tournament winner probabilities](assets/winner-probabilities.png)
 
-The project also includes an interactive Streamlit app to explore predictions, run one live tournament simulation, and compare match probabilities between teams.
+The saved simulation output ranks the leading title probabilities as:
 
-## What was done
+| Team | Winner | Reach final | Reach semi-final |
+| --- | ---: | ---: | ---: |
+| Spain | 26.9% | 38.6% | 50.9% |
+| Argentina | 18.2% | 30.2% | 46.6% |
+| France | 11.6% | 19.3% | 33.2% |
+| England | 6.9% | 15.7% | 27.8% |
+| Brazil | 4.9% | 12.3% | 23.8% |
+| Colombia | 4.1% | 8.4% | 17.8% |
 
-* Collected and cleaned historical international football match data.
-* Prepared the 2026 World Cup fixtures, group-stage structure, knockout bracket, FIFA ranking data, and confederation data.
-* Built pre-match Elo ratings for teams.
-* Created match-level features such as:
+![Leading predicted team cards](assets/predicted-team-cards.png)
 
-  * home Elo
-  * away Elo
-  * Elo difference
-  * neutral venue
-  * tournament weight
-  * home and away confederations
-* Trained two Poisson regression models:
+Probabilities are Monte Carlo estimates, so they reflect model and simulation assumptions rather than certainty. The team cards are stylized repository graphics, not official federation crests.
 
-  * one model for home-team goals
-  * one model for away-team goals
-* Converted expected goals into win, draw, and loss probabilities.
-* Simulated:
+## How the model works
 
-  * group-stage matches
-  * group tables
-  * best third-placed teams
-  * Round of 32 bracket
-  * knockout rounds
-  * full tournaments
-* Ran Monte Carlo simulations to estimate stage probabilities.
+1. Collect and clean historical international match results.
+2. construct pre-match Elo ratings without using future results.
+3. Add neutral-venue, tournament-weight, form, ranking, and confederation features.
+4. Train separate Poisson models for home and away goals.
+5. Convert expected goals into scoreline and win/draw/loss probabilities.
+6. Simulate group matches, standings, best third-place qualifiers, and the knockout bracket.
+7. Repeat the tournament 1,000 times and aggregate stage probabilities.
 
-## Project structure
+The final 48-team probability table is stored at `data/processed/wc2026_tournament_probabilities.csv`.
+
+## Interactive app
+
+The Streamlit app provides:
+
+- a precomputed stage-probability dashboard;
+- a single live tournament simulation;
+- a team-vs-team match probability explorer;
+- group and knockout progression views.
+
+Run with `uv`:
+
+```bash
+uv sync
+uv run streamlit run simulation_app.py
+```
+
+Or install from `requirements.txt` in a virtual environment:
+
+```bash
+python -m venv .venv
+python -m pip install -r requirements.txt
+streamlit run simulation_app.py
+```
+
+## Repository structure
 
 ```text
-football_wc2026/
-│
+.
+├── assets/                 # README hero, probability chart, team cards
 ├── data/
+│   ├── raw/
 │   ├── interim/
 │   ├── processed/
-│   ├── raw/
-│   └── reference/
-│
-├── models/
-│   ├── poisson_home.pkl
-│   ├── poisson_away.pkl
-│   └── feature_columns.pkl
-│
-├── notebooks/
-│   ├── 0-data_fetch.ipynb
-│   ├── 1-data_cleaning.ipynb
-│   ├── 2-feature_engineering_ELO.ipynb
-│   ├── 3-feature_engineering_match_metadata.ipynb
-│   ├── 4-model_training.ipynb
-│   └── 5-tournament_simulation.ipynb
-│
-├── src/
-│   ├── data_loader.py
-│   ├── prediction.py
-│   ├── group_stage.py
-│   ├── qualification.py
-│   ├── bracket.py
-│   ├── knockout.py
-│   ├── tournament.py
-│   └── styling.py
-│
+│   ├── reference/
+│   └── static/
+├── models/                 # Fitted home/away Poisson models
+├── notebooks/              # Data, features, training, simulation
+├── src/                    # Reusable tournament simulation modules
 ├── simulation_app.py
 ├── pyproject.toml
+├── requirements.txt
 ├── uv.lock
 └── README.md
 ```
 
-## Tools used
+## Limitations
 
-* Python
-* pandas
-* NumPy
-* SciPy
-* statsmodels
-* Streamlit
-* uv
-* Jupyter notebooks
-* Matplotlib / pandas plotting
+- Team strength is reduced to historical, ranking, and engineered match features.
+- Injuries, squad selection, tactical changes, travel, and late qualification changes are not modeled directly.
+- Poisson goal assumptions simplify score dependence and match context.
+- The saved probabilities are based on 1,000 runs and therefore contain simulation noise.
+- Tournament formats and bracket mappings must match the scenario files for results to remain meaningful.
 
-## Summary of results
-
-The final output is a probability table showing each team’s chance of reaching:
-
-* Round of 32
-* Round of 16
-* Quarter-finals
-* Semi-finals
-* Final
-* Winner
-
-The 1,000-run Monte Carlo simulation showed that the model strongly favored teams with the highest Elo ratings, especially Argentina and Spain. The final results were saved to:
-
-```text
-data/processed/wc2026_tournament_probabilities.csv
-```
-
-The Streamlit app includes:
-
-* a precomputed probability dashboard
-* a live single-tournament simulation
-* a match explorer for team-vs-team predictions
+The original project methodology is credited to **Anas Riad**. This repository retains that attribution while presenting its current saved outputs and structure accurately. Generated imagery is conceptual and is not affiliated with FIFA or any football federation.
